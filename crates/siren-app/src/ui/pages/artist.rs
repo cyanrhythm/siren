@@ -1,5 +1,7 @@
 //! 歌手详情页：头部（头像/关注/播放热门）+ 热门歌曲 + 专辑 + 简介/相似歌手。
 
+use crate::ui::labels;
+
 use std::sync::Arc;
 
 use gpui_kit::base::{transition, StyledExt, Transition};
@@ -227,7 +229,7 @@ impl ArtistPage {
                             })
                             .child(
                                 Button::new("artist-follow")
-                                    .label(if self.followed { "已关注" } else { "关注" })
+                                    .label(if self.followed { labels::FOLLOWED } else { labels::FOLLOW })
                                     .on_click(move |_ev, _window, cx| {
                                         weak_follow.update(cx, |this, cx| this.toggle_follow(cx)).ok();
                                     }),
@@ -405,7 +407,7 @@ impl Render for ArtistPage {
         body = body.child(section(
             "热门歌曲",
             if !self.loaded {
-                hint("加载中…")
+                hint(labels::LOADING)
             } else if self.top_songs.is_empty() {
                 hint("暂无歌曲")
             } else {
@@ -415,7 +417,7 @@ impl Render for ArtistPage {
         body = body.child(section(
             "专辑",
             if !self.loaded {
-                hint("加载中…")
+                hint(labels::LOADING)
             } else if self.albums.is_empty() {
                 hint("暂无专辑")
             } else {

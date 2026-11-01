@@ -2,6 +2,8 @@
 //!
 //! 对齐 Melodia `CommentsPanel.kt` / `CommentFloorPanel.kt`（列表 / 楼层 / 点赞）。
 
+use crate::ui::labels;
+
 use gpui_kit::assets::IconName;
 use gpui_kit::base::StyledExt;
 use gpui_kit::component::button::{Button, ButtonVariants};
@@ -230,7 +232,7 @@ impl Root {
                 .child(
                     Button::new("comments-more")
                         .ghost()
-                        .label(if loading { "加载中…" } else { "加载更多" })
+                        .label(if loading { labels::LOADING } else { "加载更多" })
                         .loading(loading)
                         .disabled(loading)
                         .on_click(move |_ev, _window, cx| {

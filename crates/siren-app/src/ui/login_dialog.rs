@@ -2,6 +2,8 @@
 //!
 //! 对齐 Melodia 桌面端 `LoginDialog.kt`。二维码由 siren-core 生成 PNG，经 gpui 解码渲染。
 
+use crate::ui::labels;
+
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -367,7 +369,7 @@ impl Root {
                     .child(content)
                     .child(
                         Button::new("login-cancel")
-                            .label("取消")
+                            .label(labels::CANCEL)
                             .on_click(move |_ev, window, cx| {
                                 weak_cancel2.update(cx, |root, cx| root.close_login(window, cx)).ok();
                             }),

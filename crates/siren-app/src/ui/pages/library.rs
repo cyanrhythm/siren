@@ -2,6 +2,8 @@
 //!
 //! 对齐 Melodia 的库面板：标题「音乐库」+ 新建/展开；三栏各自列表，登录后加载。
 
+use crate::ui::labels;
+
 use std::sync::Arc;
 
 use gpui_kit::assets::IconName;
@@ -506,7 +508,7 @@ impl LibraryPage {
             );
         }
         if !self.albums_loaded {
-            return hint_center("加载中…");
+            return hint_center(labels::LOADING);
         }
         if self.albums.is_empty() {
             return hint_center("暂无收藏专辑");
@@ -586,7 +588,7 @@ impl LibraryPage {
             );
         }
         if !self.artists_loaded {
-            return hint_center("加载中…");
+            return hint_center(labels::LOADING);
         }
         if self.artists.is_empty() {
             return hint_center("暂无关注歌手");
@@ -718,7 +720,7 @@ impl LibraryPage {
             );
         }
         if !self.playlists_loaded {
-            return hint_center("加载中…");
+            return hint_center(labels::LOADING);
         }
         if self.my_playlists.is_empty() {
             return hint_center("还没有歌单，点击右上角 + 新建");

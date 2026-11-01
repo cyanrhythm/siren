@@ -1,5 +1,7 @@
 //! 个人主页：用户资料 + 关注/取消关注 + 歌单/关注/粉丝列表。
 
+use crate::ui::labels;
+
 use std::sync::Arc;
 
 use gpui_kit::assets::IconName;
@@ -154,7 +156,7 @@ impl ProfilePage {
                 p.followeds,
                 p.followed,
             ),
-            None => (String::new(), "加载中…".to_string(), String::new(), 0, 0, false),
+            None => (String::new(), labels::LOADING.to_string(), String::new(), 0, 0, false),
         };
         let avatar = self.services.covers.image_round(&avatar_url, 108.0);
         div()
@@ -194,7 +196,7 @@ impl ProfilePage {
                         el.child(
                             // 「已关注」用中性按钮（与歌手页一致），不再用主色强调。
                             Button::new("profile-follow")
-                                .label(if followed { "已关注" } else { "关注" })
+                                .label(if followed { labels::FOLLOWED } else { labels::FOLLOW })
                                 .on_click(move |_ev, _window, cx| {
                                     weak_follow.update(cx, |this, cx| this.toggle_follow(cx)).ok();
                                 }),
@@ -339,7 +341,7 @@ impl Render for ProfilePage {
         body = body.child(section(
             "歌单",
             if !self.loaded {
-                hint("加载中…")
+                hint(labels::LOADING)
             } else if self.playlists.is_empty() {
                 hint("暂无歌单")
             } else {
@@ -349,7 +351,7 @@ impl Render for ProfilePage {
         body = body.child(section(
             "关注",
             if !self.loaded {
-                hint("加载中…")
+                hint(labels::LOADING)
             } else if self.follows.is_empty() {
                 hint("暂无关注")
             } else {
@@ -359,7 +361,7 @@ impl Render for ProfilePage {
         body = body.child(section(
             "粉丝",
             if !self.loaded {
-                hint("加载中…")
+                hint(labels::LOADING)
             } else if self.followeds.is_empty() {
                 hint("暂无粉丝")
             } else {

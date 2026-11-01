@@ -25,8 +25,7 @@ pub struct LocalRecentPlaylist {
 pub const MAX_RECENT_PLAYLISTS: usize = 20;
 
 fn store_path() -> Option<PathBuf> {
-    directories::ProjectDirs::from("com", "cyanrhythm", "Siren")
-        .map(|dirs| dirs.config_dir().join("local_recent_playlists.json"))
+    crate::paths::config_file(crate::paths::RECENT_PLAYLISTS_FILE)
 }
 
 /// 当前 Unix 毫秒时间戳。

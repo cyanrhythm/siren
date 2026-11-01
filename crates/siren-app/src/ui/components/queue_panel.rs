@@ -6,6 +6,8 @@
 //! 拖动动效（对齐 `docs/09`）：拾起时浮动预览淡入跟随光标；重排瞬间其余行从旧槽位
 //! 平滑滑到新槽位（FLIP）。二者经 `with_animation` 驱动，自动尊重系统「减少动态效果」。
 
+use crate::ui::labels;
+
 use std::collections::HashMap;
 use std::sync::Arc;
 
@@ -77,7 +79,7 @@ impl Root {
                     .text_sm()
                     .font_weight(FontWeight::BOLD)
                     .text_color(theme::text_primary())
-                    .child("播放队列"),
+                    .child(labels::PLAY_QUEUE),
             )
             .child(
                 div()
@@ -226,13 +228,11 @@ impl Root {
                             .items_center()
                             .justify_end()
                             .gap(px(theme::spacing::SM))
-                            .child(
-                                Button::new("queue-clear-cancel")
-                                    .label("取消")
-                                    .on_click(move |_ev, _w, cx| {
-                                        weak_cancel.update(cx, |root, cx| root.close_queue_clear(cx)).ok();
-                                    }),
-                            )
+                            .child(Button::new("queue-clear-cancel").label(labels::CANCEL).on_click(
+                                move |_ev, _w, cx| {
+                                    weak_cancel.update(cx, |root, cx| root.close_queue_clear(cx)).ok();
+                                },
+                            ))
                             .child(Button::new("queue-clear-ok").danger().label("清空").on_click(
                                 move |_ev, _w, cx| {
                                     weak_ok.update(cx, |root, cx| root.confirm_queue_clear(cx)).ok();

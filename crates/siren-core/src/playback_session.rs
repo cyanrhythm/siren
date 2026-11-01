@@ -16,7 +16,7 @@ use crate::model::Song;
 use crate::player::{PlayMode, PlaySource};
 
 fn config_path(name: &str) -> Option<PathBuf> {
-    directories::ProjectDirs::from("com", "cyanrhythm", "Siren").map(|dirs| dirs.config_dir().join(name))
+    crate::paths::config_file(name)
 }
 
 fn write_json<T: Serialize>(name: &str, value: &T) {

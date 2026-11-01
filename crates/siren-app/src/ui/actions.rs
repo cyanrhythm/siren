@@ -42,6 +42,11 @@ actions!(
     ]
 );
 
+/// 快进 / 快退步长（毫秒）。
+pub(crate) const SEEK_STEP_MS: i64 = 5_000;
+/// 音量步长（百分比）。
+pub(crate) const VOLUME_STEP: f64 = 5.0;
+
 /// 输入框之外的上下文（gpui-base 的 Input 是 `Input mode=editor`）。
 const NOT_INPUT: Option<&str> = Some("!Input");
 

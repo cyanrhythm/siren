@@ -11,6 +11,8 @@
 //! 2. **点击语义不在这里猜**：歌单页播「过滤后的曲目」、专辑页播全碟、歌手页播热门、
 //!    最近播放播「最近列表」、搜索播「搜索结果」，故回调由调用方传入，行本身不持有列表。
 
+use crate::ui::labels;
+
 use gpui_kit::base::StyledExt;
 use gpui_kit::component::menu::{ContextMenuExt, PopupMenu, PopupMenuItem};
 use gpui_kit::*;
@@ -369,20 +371,22 @@ pub(crate) fn song_row<P: EventEmitter<PageEvent> + 'static>(cfg: SongRow<'_, P>
     let menu_page = page.clone();
     row.context_menu(move |menu, window, menu_cx| {
         let mut menu = menu
-            .item(PopupMenuItem::new("下一首播放").on_click({
+            .item(PopupMenuItem::new(labels::PLAY_NEXT).on_click({
                 let playback = menu_playback.clone();
                 let song = menu_song.clone();
                 move |_ev, _w, cx| {
                     playback.update(cx, |pb, cx| pb.play_next(song.clone(), cx));
                 }
             }))
-            .item(PopupMenuItem::new(if liked { "取消喜欢" } else { "喜欢" }).on_click({
-                let playback = menu_playback.clone();
-                let song = menu_song.clone();
-                move |_ev, _w, cx| {
-                    playback.update(cx, |pb, cx| pb.toggle_like_song(song.clone(), cx));
-                }
-            }));
+            .item(
+                PopupMenuItem::new(if liked { labels::UNLIKE } else { labels::LIKE }).on_click({
+                    let playback = menu_playback.clone();
+                    let song = menu_song.clone();
+                    move |_ev, _w, cx| {
+                        playback.update(cx, |pb, cx| pb.toggle_like_song(song.clone(), cx));
+                    }
+                }),
+            );
         // 查看歌手 / 查看专辑：与「点歌手名」等价的鼠标路径（数据齐全时才出现）。
         if let Some(artist_id) = menu_song.artist_ids.first().copied() {
             let page = menu_page.clone();
@@ -418,10 +422,12 @@ pub(crate) fn song_row<P: EventEmitter<PageEvent> + 'static>(cfg: SongRow<'_, P>
         if add_to_playlist {
             let page = menu_page.clone();
             let song_id = menu_song.id;
-            menu = menu.item(PopupMenuItem::new("添加到歌单").on_click(move |_ev, _w, cx| {
-                page.update(cx, |_page, cx| cx.emit(PageEvent::AddToPlaylist { song_id }))
-                    .ok();
-            }));
+            menu = menu.item(
+                PopupMenuItem::new(labels::ADD_TO_PLAYLIST).on_click(move |_ev, _w, cx| {
+                    page.update(cx, |_page, cx| cx.emit(PageEvent::AddToPlaylist { song_id }))
+                        .ok();
+                }),
+            );
         }
         if let Some(extra) = extra_menu.as_deref() {
             menu = extra(menu, window, menu_cx);

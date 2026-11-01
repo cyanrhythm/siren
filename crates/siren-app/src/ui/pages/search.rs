@@ -1,5 +1,7 @@
 //! 搜索：多类型结果（单曲 / 专辑 / 歌手 / 歌单）。输入框在标题栏。
 
+use crate::ui::labels;
+
 use std::sync::Arc;
 
 use gpui_kit::base::StyledExt;
@@ -267,9 +269,13 @@ impl Render for SearchPage {
                         .text_color(theme::text_gray())
                         .child("搜索失败，请检查网络后重试"),
                 )
-                .child(Button::new("search-retry").label("重试").on_click(move |_ev, _w, cx| {
-                    weak_retry.update(cx, |this, cx| this.run(cx)).ok();
-                }))
+                .child(
+                    Button::new("search-retry")
+                        .label(labels::RETRY)
+                        .on_click(move |_ev, _w, cx| {
+                            weak_retry.update(cx, |this, cx| this.run(cx)).ok();
+                        }),
+                )
                 .into_any_element()
         } else if self.count() == 0 {
             div()

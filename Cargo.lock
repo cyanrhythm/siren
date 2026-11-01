@@ -6050,7 +6050,6 @@ dependencies = [
 name = "siren-platform"
 version = "0.2.0"
 dependencies = [
- "directories",
  "libc",
  "log",
  "playwire",

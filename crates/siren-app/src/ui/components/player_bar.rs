@@ -1,5 +1,7 @@
 //! 底部播放条。
 
+use crate::ui::labels;
+
 use gpui_kit::assets::IconName;
 use gpui_kit::base::StyledExt;
 use gpui_kit::component::button::{Button, ButtonCustomVariant, ButtonVariants};
@@ -331,8 +333,8 @@ impl Root {
                             .with_size(Size::Size(px(24.0)))
                             .rounded_full()
                             .icon(IconName::ListMusic)
-                            .tooltip("播放队列")
-                            .accessibility_label("播放队列")
+                            .tooltip(labels::PLAY_QUEUE)
+                            .accessibility_label(labels::PLAY_QUEUE)
                             .on_click(move |_ev, _window, cx| {
                                 weak_queue
                                     .update(cx, |root, cx| {

@@ -37,41 +37,43 @@
 
 use std::path::PathBuf;
 
-/// 项目目录（`directories` 统一三平台差异，本 crate 是唯一允许出现平台分支的地方）。
-///
-/// 取不到（无 HOME / 无权限）时返回 `None`，调用方按「无缓存」降级。
-fn project_dirs() -> Option<directories::ProjectDirs> {
-    directories::ProjectDirs::from("com", "cyanrhythm", "Siren")
-}
+/// 缓存子目录名（`cache_dir/` 下的四个缓存各占一层）。
+const IMAGE_CACHE_DIR: &str = "image_cache";
+const AUDIO_CACHE_DIR: &str = "audio_cache";
+const METADATA_CACHE_DIR: &str = "meta_cache";
+const LYRICS_CACHE_DIR: &str = "lyrics_cache";
 
 /// 数据目录（配置、登录态等需要持久化且用户可见的内容）。
+///
+/// 目录本身由 `siren_core::paths` 统一定义（那里是「com / cyanrhythm / Siren」的唯一真源），
+/// 本模块只补缓存子目录，避免两处各写一份项目名。
 pub fn data_dir() -> Option<PathBuf> {
-    project_dirs().map(|dirs| dirs.data_dir().to_path_buf())
+    siren_core::paths::data_dir()
 }
 
 /// 缓存根目录（可随时删除、不参与备份）。
 pub fn cache_dir() -> Option<PathBuf> {
-    project_dirs().map(|dirs| dirs.cache_dir().to_path_buf())
+    siren_core::paths::cache_dir()
 }
 
 /// 图片缓存目录（封面 / 头像的磁盘缓存，见 `docs/缓存优化.md` P2.3）。
 pub fn image_cache_dir() -> Option<PathBuf> {
-    cache_dir().map(|dir| dir.join("image_cache"))
+    cache_dir().map(|dir| dir.join(IMAGE_CACHE_DIR))
 }
 
 /// 音频缓存目录（播放过的歌曲字节，见 `ui/audio_cache.rs`）。
 pub fn audio_cache_dir() -> Option<PathBuf> {
-    cache_dir().map(|dir| dir.join("audio_cache"))
+    cache_dir().map(|dir| dir.join(AUDIO_CACHE_DIR))
 }
 
 /// 元数据缓存目录（歌单/专辑/歌手详情的 JSON 快照，见 `meta_cache.rs`）。
 pub fn metadata_cache_dir() -> Option<PathBuf> {
-    cache_dir().map(|dir| dir.join("meta_cache"))
+    cache_dir().map(|dir| dir.join(METADATA_CACHE_DIR))
 }
 
 /// 歌词缓存目录（解析后的歌词行，见 `lyrics_cache.rs`）。
 pub fn lyrics_cache_dir() -> Option<PathBuf> {
-    cache_dir().map(|dir| dir.join("lyrics_cache"))
+    cache_dir().map(|dir| dir.join(LYRICS_CACHE_DIR))
 }
 
 #[cfg(test)]
@@ -84,18 +86,18 @@ mod tests {
         let (Some(cache), Some(images)) = (cache_dir(), image_cache_dir()) else {
             return; // 无 HOME 的环境（CI 容器）跳过
         };
-        assert_eq!(images, cache.join("image_cache"));
+        assert_eq!(images, cache.join(IMAGE_CACHE_DIR));
         assert!(images.starts_with(&cache));
         if let Some(data) = data_dir() {
             assert!(!images.starts_with(&data), "缓存不应写进数据目录");
         }
         // 音频 / 元数据缓存与之同级。
         if let Some(audio) = audio_cache_dir() {
-            assert_eq!(audio, cache.join("audio_cache"));
+            assert_eq!(audio, cache.join(AUDIO_CACHE_DIR));
             assert!(audio.starts_with(&cache));
         }
         if let Some(meta) = metadata_cache_dir() {
-            assert_eq!(meta, cache.join("meta_cache"));
+            assert_eq!(meta, cache.join(METADATA_CACHE_DIR));
             assert!(meta.starts_with(&cache));
         }
     }

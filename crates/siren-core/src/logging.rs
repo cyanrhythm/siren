@@ -47,7 +47,7 @@ pub fn resolve_dir() -> Option<PathBuf> {
             return Some(PathBuf::from(dir));
         }
     }
-    directories::ProjectDirs::from("com", "cyanrhythm", "Siren").map(|d| d.data_dir().join("logs"))
+    crate::paths::log_dir()
 }
 
 /// 初始化全局日志器。失败时静默降级为仅标准错误输出。

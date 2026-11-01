@@ -1,5 +1,7 @@
 //! 歌曲喜欢按钮：未喜欢时默认隐藏，悬停所在行显示空心，喜欢后常驻红色实心。
 
+use crate::ui::labels;
+
 use gpui_kit::assets::IconName;
 use gpui_kit::component::button::{Button, ButtonCustomVariant, ButtonVariants};
 use gpui_kit::component::Icon;
@@ -34,8 +36,8 @@ pub(crate) fn like_button(playback: &Entity<Playback>, song: Song, group: String
                 .active(theme::surface_pressed().into()),
         )
         .icon(heart)
-        .tooltip(if liked { "取消喜欢" } else { "喜欢" })
-        .accessibility_label(if liked { "取消喜欢" } else { "喜欢" })
+        .tooltip(if liked { labels::UNLIKE } else { labels::LIKE })
+        .accessibility_label(if liked { labels::UNLIKE } else { labels::LIKE })
         .on_click(move |_ev, _window, cx| {
             // 阻止冒泡到行点击（播放）。
             cx.stop_propagation();

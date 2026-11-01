@@ -5,6 +5,8 @@
 //! 卡片播放按钮：`group`/`group_hover` 做透明度显隐（纯样式、无重渲染、不闪烁）；
 //! 点击用 `cx.stop_propagation()` 拦截封面/标题的“打开”行为（点播放=起播，点封面/标题=进详情）。
 
+use crate::ui::labels;
+
 use std::sync::Arc;
 use std::time::{SystemTime, UNIX_EPOCH};
 
@@ -549,7 +551,7 @@ impl Render for HomePage {
                 .flex()
                 .items_center()
                 .justify_center()
-                .child(div().text_sm().text_color(theme::text_gray()).child("加载中…"))
+                .child(div().text_sm().text_color(theme::text_gray()).child(labels::LOADING))
                 .into_any_element()
         } else {
             match self.tab {

@@ -1,5 +1,7 @@
 //! 歌单写操作浮层：新建歌单、收藏歌曲到歌单。
 
+use crate::ui::labels;
+
 use std::cell::RefCell;
 use std::collections::{HashMap, HashSet};
 
@@ -308,7 +310,7 @@ impl Root {
         // 待接口返回后再刷新列表
         cx.spawn(async move |this, cx| {
             let result = rx.await;
-            let failure = task_failure(&result, "添加到歌单");
+            let failure = task_failure(&result, labels::ADD_TO_PLAYLIST);
             this.update(cx, |this, cx| {
                 if let Some(msg) = failure {
                     this.services.toast_error(msg, cx);
@@ -361,7 +363,7 @@ impl Root {
                             .justify_end()
                             .gap(px(spacing::SM))
                             .child(
-                                Button::new("create-cancel").label("取消").on_click(
+                                Button::new("create-cancel").label(labels::CANCEL).on_click(
                                     move |_ev, window, cx| {
                                         weak_cancel
                                             .update(cx, |root, cx| root.close_create(window, cx))
@@ -467,7 +469,7 @@ impl Root {
                                     .text_lg()
                                     .font_weight(FontWeight::BOLD)
                                     .text_color(theme::text_primary())
-                                    .child("添加到歌单"),
+                                    .child(labels::ADD_TO_PLAYLIST),
                             )
                             .child(Button::new("picker-create").ghost().label("新建歌单").on_click(
                                 move |_ev, window, cx| {
@@ -483,7 +485,7 @@ impl Root {
                     .child(smooth_scroll("picker-scroll", list, window, cx))
                     .child(
                         Button::new("picker-cancel")
-                            .label("取消")
+                            .label(labels::CANCEL)
                             .on_click(move |_ev, window, cx| {
                                 weak_close.update(cx, |root, cx| root.close_picker(window, cx)).ok();
                             }),
@@ -701,7 +703,7 @@ impl Root {
                         .gap(px(spacing::SM))
                         .child(
                             Button::new("edit-cancel")
-                                .label("取消")
+                                .label(labels::CANCEL)
                                 .on_click(move |_ev, window, cx| {
                                     weak_cancel.update(cx, |root, cx| root.close_edit(window, cx)).ok();
                                 }),
@@ -752,13 +754,11 @@ impl Root {
                             .items_center()
                             .justify_end()
                             .gap(px(spacing::SM))
-                            .child(
-                                Button::new("delete-cancel")
-                                    .label("取消")
-                                    .on_click(move |_ev, window, cx| {
-                                        weak_cancel.update(cx, |root, cx| root.close_delete(window, cx)).ok();
-                                    }),
-                            )
+                            .child(Button::new("delete-cancel").label(labels::CANCEL).on_click(
+                                move |_ev, window, cx| {
+                                    weak_cancel.update(cx, |root, cx| root.close_delete(window, cx)).ok();
+                                },
+                            ))
                             .child(
                                 Button::new("delete-ok")
                                     .danger()

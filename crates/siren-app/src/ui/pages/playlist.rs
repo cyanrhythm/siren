@@ -1,5 +1,7 @@
 //! 歌单详情：大封面头部 + 操作栏 + 曲目表（对齐 Melodia `PlaylistPage.kt`）。
 
+use crate::ui::labels;
+
 use std::cell::Cell;
 use std::rc::Rc;
 use std::sync::Arc;
@@ -424,7 +426,7 @@ impl PlaylistPage {
                         .gap(px(spacing::SM))
                         .child(
                             Button::new("remove-track-cancel")
-                                .label("取消")
+                                .label(labels::CANCEL)
                                 .on_click(move |_ev, _w, cx| {
                                     weak_cancel.update(cx, |page, cx| page.cancel_remove_track(cx)).ok();
                                 }),
@@ -482,7 +484,7 @@ impl PlaylistPage {
                         .gap(px(spacing::SM))
                         .child(
                             Button::new("remove-pl-cancel")
-                                .label("取消")
+                                .label(labels::CANCEL)
                                 .on_click(move |_ev, _w, cx| {
                                     weak_cancel.update(cx, |page, cx| page.cancel_remove_playlist(cx)).ok();
                                 }),
@@ -767,9 +769,13 @@ impl PlaylistPage {
                         .items_center()
                         .justify_end()
                         .gap(px(spacing::SM))
-                        .child(Button::new("crop-cancel").label("取消").on_click(move |_ev, _w, cx| {
-                            weak_cancel.update(cx, |page, cx| page.crop_cancel(cx)).ok();
-                        }))
+                        .child(
+                            Button::new("crop-cancel")
+                                .label(labels::CANCEL)
+                                .on_click(move |_ev, _w, cx| {
+                                    weak_cancel.update(cx, |page, cx| page.crop_cancel(cx)).ok();
+                                }),
+                        )
                         .child(
                             Button::new("crop-ok")
                                 .primary()
@@ -1435,7 +1441,7 @@ impl Render for PlaylistPage {
                         .child(div().text_sm().text_color(theme::text_gray()).child("歌单加载失败"))
                         .child(
                             Button::new("playlist-retry")
-                                .label("重试")
+                                .label(labels::RETRY)
                                 .on_click(move |_ev, _w, cx| {
                                     weak.update(cx, |page, cx| page.load(cx)).ok();
                                 }),

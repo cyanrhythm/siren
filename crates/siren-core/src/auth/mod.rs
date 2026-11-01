@@ -14,7 +14,7 @@ use crate::network::client::NeteaseClient;
 /// 使用 `directories` crate（跨平台，无 `#[cfg]`）：
 /// Windows `%APPDATA%\Siren`、Linux `~/.config/siren`、macOS `~/Library/Application Support/com.cyanrhythm.Siren`。
 fn session_path() -> Option<PathBuf> {
-    directories::ProjectDirs::from("com", "cyanrhythm", "Siren").map(|dirs| dirs.config_dir().join("session.json"))
+    crate::paths::config_file(crate::paths::SESSION_FILE)
 }
 
 /// 读取已保存的 Cookie。

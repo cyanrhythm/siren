@@ -10,6 +10,7 @@ mod audio_cache;
 pub mod components;
 mod cover_disk;
 pub mod covers;
+pub(crate) mod labels;
 pub mod login_dialog;
 mod motion;
 mod notifications;
@@ -754,6 +755,8 @@ impl Root {
                 // P2.5 去抖：连续快速切歌时不为「路过的曲目」留下 1024 档大图（单张 1 MB+），
                 // 300ms 后仍停在这首歌才真正预取；展开右栏是显式操作，走 `toggle_now_playing`
                 // 立即取，不受此限。
+                // 切歌预取去抖（P2.5）：连续快速切歌时不为路过曲目留大图。
+                const PREFETCH_DEBOUNCE_MS: u64 = 300;
                 if self.np.open {
                     let px = self.np.cover_px.get();
                     let url = song.cover_url.clone();
@@ -761,7 +764,7 @@ impl Root {
                     let playback = playback.clone();
                     cx.spawn(async move |this, cx| {
                         cx.background_executor()
-                            .timer(std::time::Duration::from_millis(300))
+                            .timer(std::time::Duration::from_millis(PREFETCH_DEBOUNCE_MS))
                             .await;
                         let still = playback.read_with(cx, |pb, _| pb.state().song.as_ref().map(|s| s.id));
                         if still != id {
@@ -1409,16 +1412,20 @@ impl Render for Root {
                 root.playback.update(cx, |pb, cx| pb.previous_track(cx));
             }))
             .on_action(cx.listener(|root, _: &actions::SeekForward, _window, cx| {
-                root.playback.update(cx, |pb, cx| pb.seek_by_ms(5_000, cx));
+                root.playback
+                    .update(cx, |pb, cx| pb.seek_by_ms(actions::SEEK_STEP_MS, cx));
             }))
             .on_action(cx.listener(|root, _: &actions::SeekBackward, _window, cx| {
-                root.playback.update(cx, |pb, cx| pb.seek_by_ms(-5_000, cx));
+                root.playback
+                    .update(cx, |pb, cx| pb.seek_by_ms(-actions::SEEK_STEP_MS, cx));
             }))
             .on_action(cx.listener(|root, _: &actions::VolumeUp, window, cx| {
-                root.playback.update(cx, |pb, cx| pb.nudge_volume(5.0, window, cx));
+                root.playback
+                    .update(cx, |pb, cx| pb.nudge_volume(actions::VOLUME_STEP, window, cx));
             }))
             .on_action(cx.listener(|root, _: &actions::VolumeDown, window, cx| {
-                root.playback.update(cx, |pb, cx| pb.nudge_volume(-5.0, window, cx));
+                root.playback
+                    .update(cx, |pb, cx| pb.nudge_volume(-actions::VOLUME_STEP, window, cx));
             }))
             .on_action(cx.listener(|root, _: &actions::FocusSearch, window, cx| {
                 let handle = root.search_input.read(cx).focus_handle(cx);
@@ -1726,7 +1733,7 @@ pub(crate) fn load_error<E: 'static>(
                 .text_color(theme::text_gray())
                 .child(message.to_string()),
         )
-        .child(Button::new(id).label("重试").on_click(move |_ev, _w, cx| {
+        .child(Button::new(id).label(labels::RETRY).on_click(move |_ev, _w, cx| {
             weak.update(cx, retry).ok();
         }))
         .into_any_element()

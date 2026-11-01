@@ -1,5 +1,7 @@
 //! 专辑详情：返回 + 收藏 + 曲目列表。
 
+use crate::ui::labels;
+
 use std::sync::Arc;
 
 use gpui_kit::assets::IconName;
@@ -426,9 +428,13 @@ impl Render for AlbumPage {
                         .justify_center()
                         .gap(px(spacing::MD))
                         .child(div().text_sm().text_color(theme::text_gray()).child("专辑加载失败"))
-                        .child(Button::new("album-retry").label("重试").on_click(move |_ev, _w, cx| {
-                            weak.update(cx, |page, cx| page.load(cx)).ok();
-                        }))
+                        .child(
+                            Button::new("album-retry")
+                                .label(labels::RETRY)
+                                .on_click(move |_ev, _w, cx| {
+                                    weak.update(cx, |page, cx| page.load(cx)).ok();
+                                }),
+                        )
                         .into_any_element()
                 } else {
                     div()

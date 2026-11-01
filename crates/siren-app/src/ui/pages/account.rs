@@ -2,6 +2,8 @@
 //!
 //! 对齐 Melodia `feature/settings`（`SettingsApi` + `SettingsViewModel`）。
 
+use crate::ui::labels;
+
 use gpui_kit::base::StyledExt;
 use gpui_kit::component::input::{Input, InputState};
 use gpui_kit::prelude::FluentBuilder as _;
@@ -307,7 +309,7 @@ impl Render for AccountPage {
                 .child(if self.loaded {
                     "等级信息不可用"
                 } else {
-                    "加载中…"
+                    labels::LOADING
                 })
                 .into_any_element(),
         };
@@ -345,7 +347,7 @@ impl Render for AccountPage {
             None => div()
                 .text_sm()
                 .text_color(theme::text_gray())
-                .child(if self.loaded { "普通用户" } else { "加载中…" })
+                .child(if self.loaded { "普通用户" } else { labels::LOADING })
                 .into_any_element(),
         };
 
@@ -357,7 +359,7 @@ impl Render for AccountPage {
                     bindings_col.child(div().text_sm().text_color(theme::text_gray()).child(if self.loaded {
                         "绑定信息不可用"
                     } else {
-                        "加载中…"
+                        labels::LOADING
                     }));
             }
             Some(list) if list.is_empty() => {

@@ -15,7 +15,7 @@ use crate::model::AudioQuality;
 
 /// 设置文件路径：`config_dir/settings.json`。
 fn settings_path() -> Option<PathBuf> {
-    directories::ProjectDirs::from("com", "cyanrhythm", "Siren").map(|dirs| dirs.config_dir().join("settings.json"))
+    crate::paths::config_file(crate::paths::SETTINGS_FILE)
 }
 
 /// 全部用户设置。字段均为 `Option`，缺省走各自的默认值。

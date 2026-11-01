@@ -38,6 +38,7 @@ use siren_core::network::client::NeteaseClient;
 use super::cover_disk::{cover_file_name, COVER_DISK_LIMIT, COVER_DISK_LOW_WATER};
 use super::{cover_placeholder, cover_placeholder_round};
 use crate::disk_lru::{DiskLru, DiskStats};
+use crate::theme;
 
 /// 缓存总上限：压缩字节 + 解码位图估算。
 const CACHE_MAX_BYTES: u64 = 64 * 1024 * 1024;
@@ -241,7 +242,7 @@ impl CoverLoader {
                 .w(px(size))
                 .h(px(size))
                 .object_fit(ObjectFit::Cover)
-                .rounded(px(6.0))
+                .rounded(px(theme::RADIUS_SM))
                 .into_any_element(),
             None => cover_placeholder(size).into_any_element(),
         }

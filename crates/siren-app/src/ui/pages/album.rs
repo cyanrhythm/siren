@@ -326,7 +326,7 @@ impl Render for AlbumPage {
                             .p(px(spacing::LG))
                             // 顶部背景取封面主色（上深下淡渐变）。
                             .when_some(
-                                self.services.covers.color(&detail.cover_url).map(theme::cover_backdrop),
+                                self.services.covers.color(&detail.cover_url).map(theme::cover_hero_backdrop),
                                 |el, bg| el.bg(bg),
                             )
                             .child(cover)

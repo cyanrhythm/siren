@@ -1048,7 +1048,7 @@ impl Render for PlaylistPage {
 
                 // 顶部 hero 背景取封面主色（上深下淡渐变）；主色未就绪时无背景。
                 let base_color = self.services.covers.color(&detail.cover_url);
-                let hero_bg = base_color.map(theme::cover_backdrop);
+                let hero_bg = base_color.map(theme::cover_hero_backdrop);
 
                 // 吸顶横栏（对齐 Melodia 的 `PlaylistStickyBar`）：盖在列表顶部，大标题
                 // 滚到横栏下沿时淡入；播放键（`StickyPlayButtonSize = 48.dp`）在操作栏的

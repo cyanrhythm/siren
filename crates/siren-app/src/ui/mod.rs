@@ -406,7 +406,6 @@ pub struct Root {
     services: Services,
     playback: Entity<Playback>,
     search_input: Entity<InputState>,
-    // TEMP 诊断：按键观测只装一次
     /// 歌单页内搜索框（跨歌单复用）。
     pl_filter_input: Entity<InputState>,
     /// 歌单「添加歌曲」搜索框（跨歌单复用）。

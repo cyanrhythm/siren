@@ -5,7 +5,7 @@
 //! 与自定义界面保持一致。
 
 use gpui_kit::component::Theme;
-use gpui_kit::{linear_color_stop, linear_gradient, rgb, rgba, App, Background, Rgba};
+use gpui_kit::{rgb, rgba, App, Rgba};
 
 pub fn window_bg() -> Rgba {
     rgb(0x000000)
@@ -102,12 +102,13 @@ pub fn darken(color: Rgba, factor: f32) -> Rgba {
 /// 由封面主色生成的「顶部取色背景」：上深下淡，垂直渐变融入面板底色。
 ///
 /// 用于歌单/专辑详情页顶部 hero（对齐 Melodia 的封面回衬），无主色时调用方回退纯色。
-pub fn cover_backdrop(color: Rgba) -> Background {
-    linear_gradient(
-        180.0,
-        linear_color_stop(darken(color, 0.42), 0.0),
-        linear_color_stop(pane(), 1.0),
-    )
+/// hero 首图背底：封面主色压暗后的**纯色**（与吸顶横栏同色）。
+///
+/// 曾经是「主色 → 面板色」的竖向渐变，但 **gpui 的渐变背景不参与圆角裁剪**：
+/// 渐变会把页面外壳的顶部圆角切方（实测：同一个 hero 换成纯色后圆角立刻恢复）。
+/// 纯色既保住圆角，也和滚动后的横栏底色一致，视觉上更统一。
+pub fn cover_hero_backdrop(color: Rgba) -> Rgba {
+    darken(color, 0.42)
 }
 
 /// 把 Melodia 调色板注入 gpui-kit 语义主题。

@@ -18,8 +18,8 @@ use siren_core::error::ResultExt;
 use siren_core::model::{PlaylistDetail, Song};
 
 use super::super::components::{
-    detail_shell, offline_hint, overlay_close, overlay_scrim, overlay_scrim_strong, play_circle, song_row, sticky_bar,
-    IndexCell, SongRow, StickyBar,
+    detail_shell, hero_cover, offline_hint, overlay_close, overlay_scrim, overlay_scrim_strong, play_circle, song_row,
+    sticky_bar, IndexCell, SongRow, StickyBar,
 };
 use super::super::playback::Playback;
 use super::super::services::{task_failure, Services};
@@ -1048,7 +1048,7 @@ impl Render for PlaylistPage {
 
                 // 顶部 hero 背景取封面主色（上深下淡渐变）；主色未就绪时无背景。
                 let base_color = self.services.covers.color(&detail.cover_url);
-                let hero_bg = base_color.map(theme::cover_hero_backdrop);
+                let hero_bg = base_color;
 
                 // 吸顶横栏（对齐 Melodia 的 `PlaylistStickyBar`）：盖在列表顶部，大标题
                 // 滚到横栏下沿时淡入；播放键（`StickyPlayButtonSize = 48.dp`）在操作栏的
@@ -1115,7 +1115,7 @@ impl Render for PlaylistPage {
                     .rounded_t(px(theme::RADIUS_MD))
                     .h(px(HERO_H))
                     .overflow_hidden()
-                    .when_some(hero_bg, |el, bg| el.bg(bg))
+                    .when_some(hero_bg, |el, color| hero_cover(el, color, theme::RADIUS_MD))
                     .child(
                         div()
                             .w_full()

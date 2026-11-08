@@ -14,7 +14,8 @@ use siren_core::error::ResultExt;
 use siren_core::model::AlbumDetail;
 
 use super::super::components::{
-    detail_shell, icon_button, offline_hint, play_circle, song_row, sticky_bar, IndexCell, SongRow, StickyBar,
+    detail_shell, hero_cover, icon_button, offline_hint, play_circle, song_row, sticky_bar, IndexCell, SongRow,
+    StickyBar,
 };
 use super::super::playback::Playback;
 use super::super::services::{task_failure, Services};
@@ -324,11 +325,10 @@ impl Render for AlbumPage {
                             .items_center()
                             .gap(px(14.0))
                             .p(px(spacing::LG))
-                            // 顶部背景取封面主色（上深下淡渐变）。
-                            .when_some(
-                                self.services.covers.color(&detail.cover_url).map(theme::cover_hero_backdrop),
-                                |el, bg| el.bg(bg),
-                            )
+                            // 顶部背景取封面主色（纯色垫底 + 半径以下渐变，见 `theme::cover_hero`）。
+                            .when_some(self.services.covers.color(&detail.cover_url), |el, color| {
+                                hero_cover(el, color, theme::RADIUS_MD)
+                            })
                             .child(cover)
                             .child(
                                 div()

@@ -35,8 +35,13 @@ pub(crate) type PlayHandler = Box<dyn Fn(&ClickEvent, &mut Window, &mut App)>;
 pub(crate) struct StickyBar {
     /// 横栏高度。折叠式页面传 `STICKY_BAR_H * fold`；歌单页把它放在固定高度容器里，传 `STICKY_BAR_H`。
     pub(crate) height: f32,
-    /// 整条横栏的不透明度（歌单页用它做淡入；折叠式页面传 1.0，靠高度收缩）。
+    /// 整条横栏的不透明度（折叠式页面传 1.0，靠高度收缩）。
+    ///
+    /// 歌单页**不要**用这个做淡入：整条透明会让页面顶部露出滚动内容的直角
+    ///（外壳圆角裁不到子元素）。要做淡入请用 [`Self::title_opacity`]，底色始终不透明。
     pub(crate) opacity: f32,
+    /// 标题的不透明度（歌单页用它做「标题淡入」，底色保持不透明以保住顶部圆角）。
+    pub(crate) title_opacity: f32,
     /// 底色。`None` = 不画（专辑页在取色就绪前保持透明）。
     pub(crate) bg: Option<Rgba>,
     pub(crate) name: String,
@@ -60,6 +65,7 @@ impl StickyBar {
         Self {
             height,
             opacity: 1.0,
+            title_opacity: 1.0,
             bg: None,
             name,
             play_id,
@@ -80,6 +86,7 @@ pub(crate) fn sticky_bar(cfg: StickyBar) -> AnyElement {
         play_id,
         play_opacity,
         play_width,
+        title_opacity,
         on_play,
     } = cfg;
     let mut bar = div()
@@ -110,6 +117,7 @@ pub(crate) fn sticky_bar(cfg: StickyBar) -> AnyElement {
         div()
             .flex_1()
             .min_w(px(0.0))
+            .opacity(title_opacity)
             .text_lg()
             .font_weight(FontWeight::BOLD)
             .text_color(theme::text_primary())

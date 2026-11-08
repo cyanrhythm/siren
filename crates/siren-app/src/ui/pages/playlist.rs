@@ -23,7 +23,7 @@ use super::super::components::{
 };
 use super::super::playback::Playback;
 use super::super::services::{task_failure, Services};
-use super::super::smooth_scroll::{smooth_scroll, smooth_virtual_list_with_header, ListHeader};
+use super::super::smooth_scroll::{smooth_scroll, smooth_scroll_offset, smooth_virtual_list_with_header, ListHeader};
 use super::super::{column_header, fade_after, fmt_duration, icon, Column, PageEvent};
 use super::dim;
 use crate::theme::{self, spacing};
@@ -1078,10 +1078,11 @@ impl Render for PlaylistPage {
                             .ok();
                     },
                 );
-                // 整条横栏**始终不透明**：页面顶部一旦滚动，露出的是这条横栏的底色
-                //（`rounded_t` 带的圆角）——若整条跟着 `bar_v` 淡出，滚动中途会露出
-                // 内容的直角（外壳圆角裁不到子元素）。淡入交给标题与播放键。
-                bar.opacity = 1.0;
+                // 顶部一旦滚出，就用横栏的底色接管页面顶边（`rounded_t` 自带圆角）：
+                // 整条跟着 `bar_v` 淡出会让滚动中途露出内容的直角（外壳圆角裁不到子元素）。
+                // 但**回到最顶部时必须是透明的**，否则横栏的平色会盖掉 hero 的渐变顶边。
+                let scrolled = smooth_scroll_offset("playlist-tracks", cx) > 0.5;
+                bar.opacity = if scrolled { 1.0 } else { 0.0 };
                 bar.title_opacity = bar_v;
                 bar.play_opacity = play_v;
                 // 播放键出现时横向展开（48 → 0），与改前一致。
@@ -1090,14 +1091,15 @@ impl Render for PlaylistPage {
                 let sticky_bar = sticky_bar(bar);
                 // 吸顶横栏容器：交给列表画在内容之上、滚动条之下（滚动条不能被盖住）。
                 // 容器铺**窗口黑底**：横栏自己的顶部圆角在弧线外是透明的，若不垫底
-                // 会露出正在滚动的 hero（滚动到中途时圆角又变直角）。黑底只在弧线外露出。
+                // 会露出正在滚动的 hero（滚动到中途时圆角又变直角）。黑底只在弧线外露出，
+                // 故只在滚动之后才垫——否则会把顶部 hero 整块压黑。
                 let top_bar = div()
                     .absolute()
                     .top_0()
                     .left_0()
                     .right_0()
                     .h(px(dim::STICKY_BAR_H))
-                    .bg(theme::window_bg())
+                    .when(scrolled, |el| el.bg(theme::window_bg()))
                     .child(sticky_bar)
                     .into_any_element();
 

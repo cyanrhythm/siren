@@ -18,8 +18,8 @@ use siren_core::error::ResultExt;
 use siren_core::model::{PlaylistDetail, Song};
 
 use super::super::components::{
-    detail_shell, hero_cover, offline_hint, overlay_close, overlay_scrim, overlay_scrim_strong, play_circle, song_row,
-    sticky_bar, IndexCell, SongRow, StickyBar,
+    detail_shell, hero_color_at, hero_cover, hero_top_corners, offline_hint, overlay_close, overlay_scrim,
+    overlay_scrim_strong, play_circle, song_row, sticky_bar, IndexCell, SongRow, StickyBar,
 };
 use super::super::playback::Playback;
 use super::super::services::{task_failure, Services};
@@ -37,11 +37,12 @@ const ACTION_ROW_H: f32 = 66.0;
 const PILLS_H: f32 = 46.0;
 /// 吸顶列头高度（与 `column_header` 的自然高度一致，用于内容坐标定位行）。
 const COLUMN_HEADER_H: f32 = 36.0;
-/// 横栏出现阈值：大标题（约 64px）的底边滚到横栏下沿时就出现。
+/// 横栏出现阈值：hero 整个滚过横栏下沿时才出现（=「条幅下方刚好贴到操作栏上面」）。
 ///
-/// 不用 `HERO_H - STICKY_BAR_H`（=184）：那是「整个 hero 滚完」才出现，标题离开后
-/// 顶部会空一段、感觉横栏来晚了。减去标题高度 ≈ 提前一行标题的距离。
-const STICKY_BAR_AT_PX: f32 = HERO_H - dim::STICKY_BAR_H - 64.0;
+/// 取 `HERO_H - STICKY_BAR_H`（=184）：此刻 hero 的底边正好落在横栏下沿，再往下滚
+/// 就是操作栏接管顶部——横栏在这时出现，才和「条幅滚走了」在视觉上同步。
+/// 曾经提前 64px（=120）出现，结果 hero 的创作者行还在屏幕上，横栏就压上来了。
+const STICKY_BAR_AT_PX: f32 = HERO_H - dim::STICKY_BAR_H;
 
 /// 封面裁剪状态。
 struct CropState {
@@ -1078,11 +1079,9 @@ impl Render for PlaylistPage {
                             .ok();
                     },
                 );
-                // 顶部一旦滚出，就用横栏的底色接管页面顶边（`rounded_t` 自带圆角）：
-                // 整条跟着 `bar_v` 淡出会让滚动中途露出内容的直角（外壳圆角裁不到子元素）。
-                // 但**回到最顶部时必须是透明的**，否则横栏的平色会盖掉 hero 的渐变顶边。
-                let scrolled = smooth_scroll_offset("playlist-tracks", cx) > 0.5;
-                bar.opacity = if scrolled { 1.0 } else { 0.0 };
+                // 横栏按 `bar_v` 淡入（大标题快滚到横栏下沿时才出现）；
+                // 横栏出现之前那段（hero 顶边已滚出视口）由页面顶部的「角掩码」保圆角。
+                bar.opacity = bar_v;
                 bar.title_opacity = bar_v;
                 bar.play_opacity = play_v;
                 // 播放键出现时横向展开（48 → 0），与改前一致。
@@ -1090,17 +1089,30 @@ impl Render for PlaylistPage {
                 bar.bg = Some(base_color.map(|c| theme::darken(c, 0.42)).unwrap_or_else(theme::pane));
                 let sticky_bar = sticky_bar(bar);
                 // 吸顶横栏容器：交给列表画在内容之上、滚动条之下（滚动条不能被盖住）。
-                // 容器铺**窗口黑底**：横栏自己的顶部圆角在弧线外是透明的，若不垫底
-                // 会露出正在滚动的 hero（滚动到中途时圆角又变直角）。黑底只在弧线外露出，
-                // 故只在滚动之后才垫——否则会把顶部 hero 整块压黑。
+                // 顶部覆盖层：横栏（按 bar_v 淡入）+ 两个角的掩码。
+                //
+                // 掩码必须常驻：hero 是跟着列表滚的，顶边一滚出视口，页面顶边露出的
+                // 就是 hero 内部的直边，外壳的圆角（矩形遮罩）裁不到它。掩码颜色按滚动
+                // 位置取 hero 渐变在同一高度的颜色，补完看不出接缝；横栏出现后盖在它上面。
+                // 掩码只在「顶边已滚走、横栏还没出现」这一段有用：
+                // 顶部（offset 0）hero 自带圆角、横栏出现后由横栏的圆角接管，两者都能自己画好，
+                // 硬塞掩码反而会盖出多余的暗角。
+                let offset = smooth_scroll_offset("playlist-tracks", cx);
+                let corner_mask = (offset > 0.5 && offset < STICKY_BAR_AT_PX)
+                    .then(|| {
+                        base_color.map(|c| {
+                            hero_top_corners(hero_color_at(c, offset, HERO_H, theme::RADIUS_MD), theme::RADIUS_MD)
+                        })
+                    })
+                    .flatten();
                 let top_bar = div()
                     .absolute()
                     .top_0()
                     .left_0()
                     .right_0()
                     .h(px(dim::STICKY_BAR_H))
-                    .when(scrolled, |el| el.bg(theme::window_bg()))
-                    .child(sticky_bar)
+                    .children(corner_mask)
+                    .when(bar_v > 0.0, |el| el.child(sticky_bar))
                     .into_any_element();
 
                 // 列头：与曲目行共用列宽（`dim::*`）。现在它是滚动内容的一部分，随头部一起滚走；

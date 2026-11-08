@@ -392,7 +392,7 @@ fn on_bar_drag_move(name: &'static str, event: &DragMoveEvent<ScrollbarDrag>, wi
 }
 
 /// 处理滚轮：累积目标偏移、置「驻留中」并（重新）安排驻留结束。
-fn on_wheel(name: &'static str, event: &ScrollWheelEvent, window: &mut Window, cx: &mut App) {
+fn on_wheel(name: &'static str, event: &ScrollEvent, window: &mut Window, cx: &mut App) {
     set_active_scroll(name);
     let delta = event.delta.pixel_delta(window.line_height());
     let (dx, dy) = (f32::from(delta.x), f32::from(delta.y));
@@ -516,7 +516,7 @@ fn scroll_container(name: &'static str, id: ElementId, body: AnyElement, bar: Op
         .min_w(px(0.0))
         .min_h(px(0.0))
         .overflow_hidden()
-        .on_scroll_wheel(move |event, window, cx| on_wheel(name, event, window, cx))
+        .on_scroll(move |event, window, cx| on_wheel(name, event, window, cx))
         .on_drag_move::<ScrollbarDrag>(move |event, window, cx| on_bar_drag_move(name, event, window, cx))
         .on_mouse_up(MouseButton::Left, move |_event, window, cx| end_drag(name, window, cx))
         .on_mouse_up_out(MouseButton::Left, move |_event, window, cx| end_drag(name, window, cx))

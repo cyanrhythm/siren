@@ -1569,7 +1569,7 @@ pub(crate) fn page_shell_with_header(header: AnyElement, body: AnyElement) -> im
 ///
 /// 列表自身已处理并 `stop_propagation`，所以压在列表上时不会重复滚动。
 pub(crate) fn wheel_to_list(el: Stateful<Div>, list: &'static str) -> Stateful<Div> {
-    el.on_scroll_wheel(move |event, window, cx| {
+    el.on_scroll(move |event, window, cx| {
         let delta = event.delta.pixel_delta(window.line_height());
         let (dx, dy) = (f32::from(delta.x), f32::from(delta.y));
         // 横向 pan 留给内层（如表格横向滚动）。

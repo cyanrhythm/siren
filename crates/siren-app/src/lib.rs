@@ -26,7 +26,7 @@ use gpui_kit::*;
 use ui::Root;
 
 /// 内嵌的应用字体（MiSans）。
-const MI_SANS: &[u8] = include_bytes!("../../../assets/fonts/MiSans-Regular.ttf");
+const APP_FONT: &[u8] = include_bytes!("../../../assets/fonts/NotoSansSC-Regular.ttf");
 
 // 默认宽不得小于最小窗口宽（min_window_size 按侧栏 + 双卡片 + 右栏计算，见 ui/mod.rs）。
 const DEFAULT_W: f32 = 1200.0;
@@ -102,7 +102,7 @@ pub fn run() {
         .run(move |cx| {
             gpui_kit::init(cx);
             // 注册应用字体并作为默认字体系
-            if cx.text_system().add_fonts(vec![Cow::Borrowed(MI_SANS)]).is_ok() {
+            if cx.text_system().add_fonts(vec![Cow::Borrowed(APP_FONT)]).is_ok() {
                 log::info!("已注册字体 MiSans");
             }
             gpui_kit::component::Theme::change(gpui_kit::component::ThemeMode::Dark, None, cx);
